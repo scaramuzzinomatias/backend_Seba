@@ -1,0 +1,49 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Virtual Environment
+.venv/
+.venv-1/
+venv/
+ENV/
+env/
+
+# Flask
+instance/
+.webassets-cache
+
+# Credenciales (IMPORTANTE: no subir credenciales)
+local_credentials.json
+*.pem
+*.key
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
+logs/
+
+# ngrok
+ngrok3/
+
+# OS
+.DS_Store
+Thumbs.db
+*.bak
+
+# Temporal
+*.tmp
+*.temp

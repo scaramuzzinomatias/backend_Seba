@@ -197,6 +197,18 @@ def crear_orden():
         amount = float(data_in.get("monto", 100.0))
         mode = (data_in.get("mode") or "dynamic").lower()
         ttl_seconds = int(data_in.get("ttl_seconds") or 120)
+
+        # Identificación del dispositivo (nuevo)
+        device_id = data_in.get("device_id", "unknown")
+        device_name = data_in.get("device_name", "")
+
+        logger.info(
+            "Orden desde dispositivo %s (%s) - Monto: %.2f",
+            device_id,
+            device_name or "sin nombre",
+            amount,
+        )
+
         expires_at = _iso_expiration_from_ttl(ttl_seconds)
 
         if mode == "dynamic":
@@ -230,13 +242,15 @@ def crear_orden():
             if r.status_code == 201:
                 j = r.json()
                 order_id = str(j.get("in_store_order_id"))
-                # Guardar en memoria, incluyendo external_reference para matching
+                # Guardar en memoria, incluyendo external_reference y device info
                 ordenes[order_id] = {
                     "qr_data": j.get("qr_data"),
                     "expires_at": expires_at,
                     "pagada": False,
                     "mode": "dynamic",
                     "external_reference": external_reference,
+                    "device_id": device_id,
+                    "device_name": device_name,
                 }
                 return (
                     jsonify(
@@ -295,6 +309,8 @@ def crear_orden():
                     "pagada": False,
                     "mode": "fixed",
                     "external_reference": body.get("external_reference"),
+                    "device_id": device_id,
+                    "device_name": device_name,
                 }
 
                 return (
@@ -482,10 +498,17 @@ def get_order_status(order_id):
 
 @app.get("/orden_pagada/<order_id>")
 def orden_pagada(order_id):
+    # Obtener device_id del query param (opcional)
+    device_id = request.args.get("device_id", "unknown")
+
     o = ordenes.get(order_id)
     if not o:
+        logger.debug("Consulta orden %s desde %s: not found", order_id, device_id)
         return "pending"
-    return "paid" if o["pagada"] else "pending"
+
+    status = "paid" if o["pagada"] else "pending"
+    logger.debug("Consulta orden %s desde %s: %s", order_id, device_id, status)
+    return status
 
 
 # ========= Otros endpoints =========
